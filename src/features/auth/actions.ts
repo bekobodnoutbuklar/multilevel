@@ -147,6 +147,43 @@ export async function signUpAction(input: unknown): Promise<AuthActionResult> {
     return { error: translate('errors.rateLimited') };
   }
 
+  // Production path: create the account with the service role as an
+  // already-confirmed user, then sign in. The built-in Supabase email
+  // sender allows only a couple of confirmation emails per hour on new
+  // projects ("email rate limit exceeded"), which blocked registration
+  // outright. No email is sent here; re-enable confirmation flow with a
+  // custom SMTP provider later by falling back to auth.signUp below.
+  if (hasServiceRole()) {
+    const admin = createAdminClient();
+    const { error: createError } = await admin.auth.admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      email_confirm: true,
+      user_metadata: { full_name: parsed.data.fullName },
+    });
+    if (createError) {
+      console.error('signUp (admin createUser) failed:', createError.message);
+      if (
+        createError.message.toLowerCase().includes('already') ||
+        createError.message.toLowerCase().includes('exists')
+      ) {
+        return { error: 'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.' };
+      }
+      return { error: `${translate('errors.generic')} (${createError.message})` };
+    }
+
+    const authClient = await createServerSupabaseClient();
+    const { error: signInError } = await authClient.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    if (signInError) {
+      console.error('signUp auto sign-in failed:', signInError.message);
+      redirect('/login');
+    }
+    redirect('/onboarding');
+  }
+
   const origin = await requestSiteUrl();
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.auth.signUp({

@@ -30,6 +30,40 @@ async function requestKey(prefix: string, identifier: string): Promise<string> {
   return `${prefix}:${ip}:${identifier.toLowerCase()}`;
 }
 
+/**
+ * Public origin for email redirect links. Prefers the actual request host
+ * (localhost in dev, *.vercel.app in production) so links keep working even
+ * when NEXT_PUBLIC_SITE_URL was not (re)deployed; falls back to the env
+ * value for any other host. This prevents Host-header poisoning while
+ * fixing stale-env deployments.
+ */
+async function requestSiteUrl(): Promise<string> {
+  const fallback = siteUrl();
+  const headerList = await headers();
+  const host =
+    headerList.get('x-forwarded-host')?.split(',')[0]?.trim() ?? headerList.get('host') ?? null;
+  if (!host) return fallback;
+
+  let fallbackHost: string | null = null;
+  try {
+    fallbackHost = new URL(fallback).host;
+  } catch {
+    fallbackHost = null;
+  }
+
+  const isTrustedHost =
+    (fallbackHost !== null && host === fallbackHost) ||
+    host.endsWith('.vercel.app') ||
+    host === 'localhost:3000' ||
+    host.startsWith('localhost:');
+  if (!isTrustedHost) return fallback;
+
+  const proto = headerList.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const scheme =
+    proto === 'http' || proto === 'https' ? proto : host.startsWith('localhost') ? 'http' : 'https';
+  return `${scheme}://${host}`;
+}
+
 function firstIssue(error: { issues: Array<{ path: (string | number)[]; message: string }> }) {
   const fieldErrors: Record<string, string> = {};
   for (const issue of error.issues) {
@@ -113,17 +147,19 @@ export async function signUpAction(input: unknown): Promise<AuthActionResult> {
     return { error: translate('errors.rateLimited') };
   }
 
+  const origin = await requestSiteUrl();
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/onboarding`,
+      emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
     },
   });
 
   if (error) {
+    console.error('signUp failed:', error.message);
     if (error.message.toLowerCase().includes('already registered')) {
       return { error: 'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.' };
     }
@@ -152,9 +188,10 @@ export async function requestPasswordResetAction(input: unknown): Promise<AuthAc
     return { error: translate('errors.rateLimited') };
   }
 
+  const origin = await requestSiteUrl();
   const supabase = await createServerSupabaseClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password`,
+    redirectTo: `${origin}/auth/confirm?next=/reset-password`,
   });
 
   // Always return the same message so the endpoint cannot be used to probe
@@ -178,11 +215,12 @@ export async function updatePasswordAction(input: unknown): Promise<AuthActionRe
 }
 
 export async function resendVerificationAction(email: string): Promise<AuthActionResult> {
+  const origin = await requestSiteUrl();
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: `${siteUrl()}/auth/confirm?next=/onboarding` },
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=/onboarding` },
   });
   if (error) return { error: translate('errors.generic') };
   return { success: translate('auth.verificationSent') };

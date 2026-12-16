@@ -163,7 +163,11 @@ export async function signUpAction(input: unknown): Promise<AuthActionResult> {
     if (error.message.toLowerCase().includes('already registered')) {
       return { error: 'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.' };
     }
-    return { error: translate('errors.generic') };
+    // Temporary diagnostics: surface the provider message so misconfigured
+    // production environments (redirect URLs, API keys, email limits) are
+    // visible instead of a generic failure. Revert to a mapped message
+    // once the production configuration is verified.
+    return { error: `${translate('errors.generic')} (${error.message})` };
   }
 
   if (data.session) {
@@ -222,7 +226,10 @@ export async function resendVerificationAction(email: string): Promise<AuthActio
     email,
     options: { emailRedirectTo: `${origin}/auth/confirm?next=/onboarding` },
   });
-  if (error) return { error: translate('errors.generic') };
+  if (error) {
+    console.error('resendVerification failed:', error.message);
+    return { error: `${translate('errors.generic')} (${error.message})` };
+  }
   return { success: translate('auth.verificationSent') };
 }
 

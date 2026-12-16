@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* MULTILEVEL academic palette expressed as HSL channels */
+    --background: 48 26% 96%; /* warm ivory #F8F7F3 */
+    --foreground: 218 54% 20%; /* navy #172B4D */
+    --card: 0 0% 100%;
+    --card-foreground: 218 54% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 54% 20%;
+    --primary: 218 54% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 209 51% 31%; /* academic blue #274C77 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 13% 95%; /* light gray #F1F2F4 */
+    --muted-foreground: 216 18% 42%;
+    --accent: 45 52% 94%;
+    --accent-foreground: 218 54% 20%;
+    --destructive: 0 38% 54%; /* error red #B65C5C */
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 14% 89%;
+    --input: 220 14% 86%;
+    --ring: 209 51% 31%;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings:
+      'cv02' 1,
+      'cv03' 1,
+      'cv04' 1,
+      'cv11' 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-tight text-navy;
+  }
+
+  ::selection {
+    background-color: hsl(45 52% 85%);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Reading surface used by the article reader. */
+  .article-body {
+    @apply font-serif text-[1.0625rem] leading-8 text-navy/90;
+  }
+
+  .article-body p {
+    @apply mb-5;
+  }
+
+  .article-body h2 {
+    @apply mb-3 mt-8 font-sans text-xl font-semibold;
+  }
+
+  .article-body h3 {
+    @apply mb-2 mt-6 font-sans text-lg font-semibold;
+  }
+
+  .article-body ul {
+    @apply mb-5 list-disc space-y-2 pl-6;
+  }
+
+  .article-body blockquote {
+    @apply my-6 border-l-2 border-gold pl-5 italic text-navy/80;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:text-white;
+  }
+
+  .surface-panel {
+    @apply rounded-lg border border-border bg-card shadow-card;
+  }
+
+  .metric-label {
+    @apply text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .animate-in-up {
+    animation: fade-in 0.28s ease-out both;
+  }
+}
+
+/* Custom scrollbar — restrained, academic */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: hsl(220 14% 82%);
+  border-radius: 9999px;
+  border: 3px solid hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(220 14% 72%);
+}

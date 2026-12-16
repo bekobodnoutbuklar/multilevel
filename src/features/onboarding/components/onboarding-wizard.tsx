@@ -483,6 +483,12 @@ export function OnboardingWizard({
                     <dd className="font-medium text-navy">{formatMinutes(Number(goal) || 0)}</dd>
                   </div>
                 </dl>
+                {goalExceedsCapacity ? (
+                  <p className="mt-3 rounded-md border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger">
+                    Haftalik maqsad mavjud vaqtdan katta. Yakunlash uchun 1-qadamda maqsadni
+                    kamaytiring yoki 2-qadamda kunlik vaqtni ko‘paytiring.
+                  </p>
+                ) : null}
               </div>
             </fieldset>
           ) : null}
@@ -504,7 +510,7 @@ export function OnboardingWizard({
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
             ) : (
-              <Button type="submit" loading={isSubmitting} disabled={goalExceedsCapacity}>
+              <Button type="submit" loading={isSubmitting}>
                 {isSubmitting ? translate('onboarding.completing') : translate('onboarding.complete')}
               </Button>
             )}

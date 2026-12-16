@@ -169,7 +169,7 @@ export async function signUpAction(input: unknown): Promise<AuthActionResult> {
       ) {
         return { error: 'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.' };
       }
-      return { error: `${translate('errors.generic')} (${createError.message})` };
+      return { error: translate('errors.generic') };
     }
 
     const authClient = await createServerSupabaseClient();
@@ -200,11 +200,7 @@ export async function signUpAction(input: unknown): Promise<AuthActionResult> {
     if (error.message.toLowerCase().includes('already registered')) {
       return { error: 'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.' };
     }
-    // Temporary diagnostics: surface the provider message so misconfigured
-    // production environments (redirect URLs, API keys, email limits) are
-    // visible instead of a generic failure. Revert to a mapped message
-    // once the production configuration is verified.
-    return { error: `${translate('errors.generic')} (${error.message})` };
+    return { error: translate('errors.generic') };
   }
 
   if (data.session) {
@@ -265,7 +261,7 @@ export async function resendVerificationAction(email: string): Promise<AuthActio
   });
   if (error) {
     console.error('resendVerification failed:', error.message);
-    return { error: `${translate('errors.generic')} (${error.message})` };
+    return { error: translate('errors.generic') };
   }
   return { success: translate('auth.verificationSent') };
 }

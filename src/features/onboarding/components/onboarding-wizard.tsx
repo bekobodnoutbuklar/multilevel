@@ -110,7 +110,12 @@ export function OnboardingWizard({
       for (const [key, message] of Object.entries(result.fieldErrors)) {
         if (key.startsWith('availability')) targetStep = 1;
         else if (key === 'personalityMode' || key === 'reminderTime') targetStep = 2;
-        else if (key === 'weeklyGoalMinutes' || key === 'selfAssessedLevel' || key === 'targetLevel') {
+        else if (
+          key === 'weeklyGoalMinutes' ||
+          key === 'selfAssessedLevel' ||
+          key === 'targetLevel' ||
+          key === 'examDate'
+        ) {
           targetStep = 0;
         }
         setError(key as keyof OnboardingInput, { type: 'server', message });
